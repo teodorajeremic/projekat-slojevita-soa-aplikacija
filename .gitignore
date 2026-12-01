@@ -1,0 +1,25 @@
+# Maven
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# NetBeans
+nbproject/private/
+nbactions.xml
+nb-configuration.xml
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Lokalna podesavanja (lozinke ne idu na Git)
+*.local.properties
+.env
+
+# NAPOMENA: logs/ se NE ignorise - logovi testa konkurentnosti se predaju.
