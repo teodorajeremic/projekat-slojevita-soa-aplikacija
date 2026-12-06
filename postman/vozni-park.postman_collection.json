@@ -1,0 +1,701 @@
+{
+  "info": {
+    "_postman_id": "8887f7b5-7efc-47de-b2a9-f3ab051f9c48",
+    "name": "Vozni park",
+    "description": "Slojevita SOA aplikacija. Ista kolekcija prolazi nad Delom A i Delom B. Pre pokretanja cele kolekcije (Run collection) vratiti bazu u pocetno stanje: db/schema.sql pa db/data.sql. Zahtevi se izvrsavaju redom, jer neki menjaju podatke.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Vozila",
+      "item": [
+        {
+          "name": "Lista svih vozila",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stranica: 12 vozila, 1 stranica\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.page).to.eql(0);",
+                  "    pm.expect(b.size).to.eql(20);",
+                  "    pm.expect(b.totalElements).to.eql(12);",
+                  "    pm.expect(b.totalPages).to.eql(1);",
+                  "    pm.expect(b.content).to.have.lengthOf(12);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter: dostupni kombiji",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila?status=DOSTUPNO&kategorija=KOMBI&page=0&size=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "DOSTUPNO"
+                },
+                {
+                  "key": "kategorija",
+                  "value": "KOMBI"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Samo dostupni kombiji (3)\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.totalElements).to.eql(3);",
+                  "    b.content.forEach(v => {",
+                  "        pm.expect(v.status).to.eql(\"DOSTUPNO\");",
+                  "        pm.expect(v.kategorija).to.eql(\"KOMBI\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Druga stranica od po 5",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila?page=1&size=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stranica 1, vozila 6-10\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.page).to.eql(1);",
+                  "    pm.expect(b.totalPages).to.eql(3);",
+                  "    pm.expect(b.content.map(v => v.id)).to.eql([6, 7, 8, 9, 10]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - nepostojeci status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila?status=LETI",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "LETI"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.type).to.eql(\"about:blank\");",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"LETI\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jedno vozilo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Vozilo za test opterecenja\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.registracija).to.eql(\"BG-309-LT\");",
+                  "    pm.expect(b).to.not.have.property(\"version\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - vozilo ne postoji",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.type).to.eql(\"about:blank\");",
+                  "    pm.expect(b.status).to.eql(404);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"999\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dodavanje vozila (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registracija\": \"BG-309-NV\",\n  \"marka\": \"Hyundai\",\n  \"model\": \"i30 (309)\",\n  \"godinaProizvodnje\": 2024,\n  \"kategorija\": \"PUTNICKO\",\n  \"kilometraza\": 1500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location zaglavlje pokazuje na novo vozilo\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/vozila/\" + b.id);",
+                  "});",
+                  "pm.test(\"Status i km servisa postavlja servis\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(\"DOSTUPNO\");",
+                  "    pm.expect(b.kmPoslednjegServisa).to.eql(1500);",
+                  "});",
+                  "pm.collectionVariables.set(\"novoVoziloId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - registracija vec postoji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registracija\": \"BG-309-LT\",\n  \"marka\": \"Skoda\",\n  \"model\": \"Octavia\",\n  \"godinaProizvodnje\": 2022,\n  \"kategorija\": \"PUTNICKO\",\n  \"kilometraza\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.type).to.eql(\"about:blank\");",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"BG-309-LT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - greske po poljima",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registracija\": \"\",\n  \"marka\": \"Fiat\",\n  \"godinaProizvodnje\": 1950,\n  \"kilometraza\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.type).to.eql(\"about:blank\");",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Greska za svako lose polje\", () => {",
+                  "    const e = pm.response.json().errors;",
+                  "    pm.expect(Object.keys(e)).to.have.members(",
+                  "        [\"registracija\", \"model\", \"godinaProizvodnje\", \"kategorija\", \"kilometraza\"]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - nepostojeca kategorija",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registracija\": \"BG-309-ZZ\",\n  \"marka\": \"Fiat\",\n  \"model\": \"Panda\",\n  \"godinaProizvodnje\": 2020,\n  \"kategorija\": \"AVION\",\n  \"kilometraza\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.type).to.eql(\"about:blank\");",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Izmena vozila 3",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "3"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registracija\": \"BG-309-AB\",\n  \"marka\": \"Toyota\",\n  \"model\": \"Corolla Hybrid\",\n  \"godinaProizvodnje\": 2023,\n  \"kategorija\": \"PUTNICKO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Promenjen model, kilometraza ista\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.model).to.eql(\"Corolla Hybrid\");",
+                  "    pm.expect(b.kilometraza).to.eql(12000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - otpisano vozilo se ne menja",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "12"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registracija\": \"KG-309-XX\",\n  \"marka\": \"Zastava\",\n  \"model\": \"Yugo\",\n  \"godinaProizvodnje\": 2005,\n  \"kategorija\": \"PUTNICKO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.type).to.eql(\"about:blank\");",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"Otpisano\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - vozilo sa aktivnom rezervacijom",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "3"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.type).to.eql(\"about:blank\");",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"rezervacije\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Otpis vozila 11 (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "11"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Otpisano vozilo i dalje postoji",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "11"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status OTPISANO\", () => pm.expect(pm.response.json().status).to.eql(\"OTPISANO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ponovljen otpis (204, idempotentno)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "11"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "novoVoziloId",
+      "value": ""
+    }
+  ]
+}
