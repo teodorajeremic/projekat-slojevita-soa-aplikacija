@@ -686,6 +686,651 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Rezervacije",
+      "item": [
+        {
+          "name": "Rezervacija vozila 4 (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 4,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2027-03-01T09:00:00\",\n  \"kraj\": \"2027-03-03T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Nova rezervacija je AKTIVNA\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(\"AKTIVNA\");",
+                  "    pm.expect(b.voziloId).to.eql(4);",
+                  "    pm.expect(b.pocetak).to.eql(\"2027-03-01T09:00:00\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/rezervacije/\" + b.id);",
+                  "});",
+                  "pm.collectionVariables.set(\"rezervacijaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jedna rezervacija",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/{{rezervacijaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "{{rezervacijaId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ista rezervacija\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"rezervacijaId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - rezervacija ne postoji",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(404);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"999\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - preklapanje termina",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 4,\n  \"korisnikId\": 2,\n  \"pocetak\": \"2027-03-02T09:00:00\",\n  \"kraj\": \"2027-03-04T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"tom terminu\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Termin odmah posle prethodnog (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 4,\n  \"korisnikId\": 2,\n  \"pocetak\": \"2027-03-03T09:00:00\",\n  \"kraj\": \"2027-03-05T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Nije preklapanje: pocinje tacno kad se prethodni zavrsava\", () => pm.expect(pm.response.json().status).to.eql(\"AKTIVNA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - korisnik vec ima 2 aktivne",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 7,\n  \"korisnikId\": 1,\n  \"pocetak\": \"2027-04-01T09:00:00\",\n  \"kraj\": \"2027-04-02T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"aktivne\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - vozilo na servisu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 5,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2027-04-01T09:00:00\",\n  \"kraj\": \"2027-04-02T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"servisu\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - vozilo otpisano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 12,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2027-04-01T09:00:00\",\n  \"kraj\": \"2027-04-02T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"otpisano\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - vozilo ne postoji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 999,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2027-04-01T09:00:00\",\n  \"kraj\": \"2027-04-02T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(404);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"Vozilo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - korisnik ne postoji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 7,\n  \"korisnikId\": 999,\n  \"pocetak\": \"2027-04-01T09:00:00\",\n  \"kraj\": \"2027-04-02T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(404);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"Korisnik\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - prazno telo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Greska za svako obavezno polje\", () => {",
+                  "    pm.expect(Object.keys(pm.response.json().errors)).to.have.members([\"voziloId\", \"korisnikId\", \"pocetak\", \"kraj\"]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - kraj pre pocetka",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 7,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2027-04-02T09:00:00\",\n  \"kraj\": \"2027-04-01T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"pre kraja\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - termin duzi od 4 dana",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 7,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2027-04-01T09:00:00\",\n  \"kraj\": \"2027-04-06T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"4 dana\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - pocetak u proslosti",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 7,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2020-01-01T09:00:00\",\n  \"kraj\": \"2020-01-02T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b.detail).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"proslosti\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -695,6 +1340,10 @@
     },
     {
       "key": "novoVoziloId",
+      "value": ""
+    },
+    {
+      "key": "rezervacijaId",
       "value": ""
     }
   ]
