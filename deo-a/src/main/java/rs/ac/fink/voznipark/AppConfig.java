@@ -5,6 +5,7 @@ import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
 import rs.ac.fink.voznipark.rest.GlobalExceptionMapper;
 import rs.ac.fink.voznipark.rest.ObjectMapperProvider;
+import rs.ac.fink.voznipark.rest.RezervacijaRest;
 import rs.ac.fink.voznipark.rest.VoziloRest;
 
 // JAX-RS aplikacija: spisak REST resursa i provajdera
@@ -21,5 +22,6 @@ public class AppConfig extends ResourceConfig {
 
         // REST resursi
         register(VoziloRest.class);
+        register(RezervacijaRest.class);
     }
 }

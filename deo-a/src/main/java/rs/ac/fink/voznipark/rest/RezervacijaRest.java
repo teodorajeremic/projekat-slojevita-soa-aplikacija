@@ -1,0 +1,41 @@
+package rs.ac.fink.voznipark.rest;
+
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+import rs.ac.fink.voznipark.dto.CreateRezervacijaRequest;
+import rs.ac.fink.voznipark.dto.RezervacijaDto;
+import rs.ac.fink.voznipark.service.RezervacijaService;
+
+import java.net.URI;
+
+// REST resurs za rezervacije
+// kao VoziloRest: samo poziva servis i vraca DTO, greske hvata GlobalExceptionMapper
+@Path("api/rezervacije")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class RezervacijaRest {
+
+    private final RezervacijaService service = new RezervacijaService();
+
+    @GET
+    @Path("{id}")
+    public RezervacijaDto findById(@PathParam("id") int id) {
+        return service.findById(id);
+    }
+
+    // sa adresom nove rezervacije
+    @POST
+    public Response create(CreateRezervacijaRequest req, @Context UriInfo uriInfo) {
+        RezervacijaDto created = service.create(req);
+        URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(created.id())).build();
+        return Response.created(location).entity(created).build();
+    }
+}
