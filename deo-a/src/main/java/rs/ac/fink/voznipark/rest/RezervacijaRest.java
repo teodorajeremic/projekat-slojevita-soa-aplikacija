@@ -12,6 +12,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import rs.ac.fink.voznipark.dto.CreateRezervacijaRequest;
 import rs.ac.fink.voznipark.dto.RezervacijaDto;
+import rs.ac.fink.voznipark.dto.VracanjeRequest;
 import rs.ac.fink.voznipark.service.RezervacijaService;
 
 import java.net.URI;
@@ -37,5 +38,20 @@ public class RezervacijaRest {
         RezervacijaDto created = service.create(req);
         URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(created.id())).build();
         return Response.created(location).entity(created).build();
+    }
+
+    // POST /api/rezervacije/{id}/otkazivanje (bez body-ja)
+    @POST
+    @Path("{id}/otkazivanje")
+    @Consumes(MediaType.WILDCARD)
+    public RezervacijaDto otkazi(@PathParam("id") int id) {
+        return service.otkazi(id);
+    }
+
+    // POST /api/rezervacije/{id}/vracanje  sa body-jem { "kilometraza": 54000 }
+    @POST
+    @Path("{id}/vracanje")
+    public RezervacijaDto vrati(@PathParam("id") int id, VracanjeRequest req) {
+        return service.vrati(id, req);
     }
 }

@@ -67,4 +67,12 @@ public class VoziloRest {
         service.delete(id);
         return Response.noContent().build();
     }
+
+    // POST /api/vozila/{id}/zavrsetak-servisa (bez body-ja)
+    @POST
+    @Path("{id}/zavrsetak-servisa")
+    @Consumes(MediaType.WILDCARD)
+    public VoziloDto zavrsiServis(@PathParam("id") int id) {
+        return service.zavrsiServis(id);
+    }
 }

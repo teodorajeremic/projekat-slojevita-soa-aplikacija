@@ -1,6 +1,7 @@
 package rs.ac.fink.voznipark.service;
 
 import rs.ac.fink.voznipark.config.PoslovnaPravila;
+import rs.ac.fink.voznipark.dao.ServisDao;
 import rs.ac.fink.voznipark.dao.VoziloDao;
 import rs.ac.fink.voznipark.db.ResourcesManager;
 import rs.ac.fink.voznipark.dto.CreateVoziloRequest;
@@ -17,6 +18,7 @@ import rs.ac.fink.voznipark.model.Vozilo;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 // poslovna logika za vozila
@@ -28,6 +30,7 @@ public class VoziloService {
     private static final int MAX_SIZE = 100;
 
     private final VoziloDao voziloDao = new VoziloDao();
+    private final ServisDao servisDao = new ServisDao();
 
     // citnje
 
@@ -173,6 +176,33 @@ public class VoziloService {
                     voziloDao.updateStatus(con, id, StatusVozila.OTPISANO);
                 }
                 con.commit();
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
+    }
+
+    // zavrsetak servisa: vozilo je opet DOSTUPNO, a km poslednjeg servisa = trenutna kilometraza
+    public VoziloDto zavrsiServis(int id) {
+        try (Connection con = ResourcesManager.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                Vozilo v = voziloDao.findById(con, id)
+                        .orElseThrow(() -> new NotFoundException("Vozilo", id));
+                if (v.getStatus() != StatusVozila.NA_SERVISU) {
+                    throw new BusinessException("Vozilo nije na servisu");
+                }
+
+                voziloDao.zavrsiServis(con, id);
+                servisDao.zavrsi(con, id, LocalDateTime.now().withNano(0));
+                v.setStatus(StatusVozila.DOSTUPNO);
+                v.setKmPoslednjegServisa(v.getKilometraza());
+
+                con.commit();
+                return VoziloDto.from(v);
             } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
