@@ -203,4 +203,30 @@ public class VoziloDao {
             ps.executeUpdate();
         }
     }
+
+    // PESIMISTICKA ZASTITA
+    // baza zakljucava red vozila do commit-a ili rollback-a ove transakcije
+    // svaka druga transakcija koja trazi isti red sa FOR UPDATE ceka dok se on ne otkljuca
+    public Optional<Vozilo> findByIdForUpdate(Connection con, int id) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM vozilo WHERE vozilo_id = ? FOR UPDATE";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        }
+    }
+
+    // OPTIMISTICKA ZASTITA
+    // povecava verziju vozila, ali samo ako je i dalje ona koju smo procitali
+    // vraca false ako je neko drugi u medjuvremenu promenio verziju (0 izmenjenih redova)
+    public boolean povecajVerziju(Connection con, int id, int procitanaVerzija) throws SQLException {
+        String sql = "UPDATE vozilo SET version = version + 1 WHERE vozilo_id = ? AND version = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.setInt(2, procitanaVerzija);
+            int izmenjeno = ps.executeUpdate();
+            return izmenjeno == 1;
+        }
+    }
 }

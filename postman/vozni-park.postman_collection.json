@@ -1329,6 +1329,122 @@
               }
             }
           ]
+        },
+        {
+          "name": "Lista: aktivne rezervacije vozila 4",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije?voziloId=4&status=AKTIVNA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ],
+              "query": [
+                {
+                  "key": "voziloId",
+                  "value": "4"
+                },
+                {
+                  "key": "status",
+                  "value": "AKTIVNA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dve nove rezervacije vozila 4\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.totalElements).to.eql(2);",
+                  "    b.content.forEach(r => {",
+                  "        pm.expect(r.voziloId).to.eql(4);",
+                  "        pm.expect(r.status).to.eql(\"AKTIVNA\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - lista sa nepoznatim statusom",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije?status=LETI",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "LETI"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"LETI\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - voziloId nije broj",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije?voziloId=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ],
+              "query": [
+                {
+                  "key": "voziloId",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"abc\"));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

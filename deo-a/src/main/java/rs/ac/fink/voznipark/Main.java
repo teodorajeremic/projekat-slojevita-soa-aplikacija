@@ -8,12 +8,20 @@ import rs.ac.fink.voznipark.config.Config;
 import rs.ac.fink.voznipark.db.ResourcesManager;
 
 import java.net.URI;
+import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) throws Exception {
         // proveravamo konekciju sa bazom
         ResourcesManager.checkConnection();
+
+        // koja zastita rezervacija je ukljucena (app.properties), da se vidi u konzoli pre testa
+        String zastita = Config.get("rezervacija.zastita");
+        if (!List.of("BEZ_ZASTITE", "PESIMISTICKA", "OPTIMISTICKA").contains(zastita)) {
+            throw new IllegalStateException("rezervacija.zastita mora biti BEZ_ZASTITE, PESIMISTICKA ili OPTIMISTICKA, a ne: " + zastita);
+        }
+        System.out.println("Zastita rezervacije: " + zastita);
 
         int port = Integer.parseInt(Config.get("server.port"));
         URI baseUri = URI.create("http://localhost:" + port + "/");

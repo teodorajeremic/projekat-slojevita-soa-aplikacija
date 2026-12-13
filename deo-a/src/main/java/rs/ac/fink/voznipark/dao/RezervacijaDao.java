@@ -9,6 +9,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 // pristup tabeli rezervacija
@@ -108,5 +110,57 @@ public class RezervacijaDao {
             ps.setInt(2, id);
             ps.executeUpdate();
         }
+    }
+
+    // jedna stranica rezervacija
+    // filteri koji su null se preskacu (isto kao VoziloDao.findAll)
+    public List<Rezervacija> findAll(Connection con, Integer voziloId, StatusRezervacije status,
+                                     int limit, int offset) throws SQLException {
+        List<Object> params = new ArrayList<>();
+        String sql = "SELECT " + COLUMNS + " FROM rezervacija" + where(voziloId, status, params)
+                + " ORDER BY rezervacija_id LIMIT ? OFFSET ?";
+        params.add(limit);
+        params.add(offset);
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Rezervacija> result = new ArrayList<>();
+                while (rs.next()) {
+                    result.add(map(rs));
+                }
+                return result;
+            }
+        }
+    }
+
+    // ukupan broj rezervacija za iste filtere
+    public long count(Connection con, Integer voziloId, StatusRezervacije status) throws SQLException {
+        List<Object> params = new ArrayList<>();
+        String sql = "SELECT COUNT(*) FROM rezervacija" + where(voziloId, status, params);
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getLong(1);
+            }
+        }
+    }
+
+    // WHERE deo za filtere
+    private String where(Integer voziloId, StatusRezervacije status, List<Object> params) {
+        List<String> uslovi = new ArrayList<>();
+        if (voziloId != null) {
+            uslovi.add("vozilo_id = ?");
+            params.add(voziloId);
+        }
+        if (status != null) {
+            uslovi.add("status = ?");
+            params.add(status.name());
+        }
+        return uslovi.isEmpty() ? "" : " WHERE " + String.join(" AND ", uslovi);
     }
 }
