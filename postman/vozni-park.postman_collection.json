@@ -1331,6 +1331,606 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Otkazivanje i vracanje",
+      "item": [
+        {
+          "name": "Otkazivanje rezervacije 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/1/otkazivanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "1",
+                "otkazivanje"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status = OTKAZANA\", () => pm.expect(pm.response.json().status).to.eql(\"OTKAZANA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - ponovno otkazivanje",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/1/otkazivanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "1",
+                "otkazivanje"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(409));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"aktivna\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - otkazivanje zavrsene rezervacije",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/4/otkazivanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "4",
+                "otkazivanje"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(409));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"ZAVRSENA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - otkazivanje nepostojece",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/999/otkazivanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "999",
+                "otkazivanje"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(404));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"999\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - vracanje otkazane rezervacije",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/1/vracanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "1",
+                "vracanje"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kilometraza\": 13000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(409));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"OTKAZANA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - vracanje bez kilometraze",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/2/vracanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "2",
+                "vracanje"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(400));",
+                  "pm.test(\"Greska za polje kilometraza\", () => pm.expect(pm.response.json().errors).to.have.property(\"kilometraza\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - kilometraza manja od trenutne",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/2/vracanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "2",
+                "vracanje"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kilometraza\": 63000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(409));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"manja\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vracanje vozila 6 bez servisa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/2/vracanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "2",
+                "vracanje"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kilometraza\": 64500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status = ZAVRSENA\", () => pm.expect(pm.response.json().status).to.eql(\"ZAVRSENA\"));",
+                  "pm.test(\"kmPriVracanju = 64500\", () => pm.expect(pm.response.json().kmPriVracanju).to.eql(64500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vozilo 6 posle vracanja",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "6"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"kilometraza = 64500\", () => pm.expect(pm.response.json().kilometraza).to.eql(64500));",
+                  "pm.test(\"status = DOSTUPNO\", () => pm.expect(pm.response.json().status).to.eql(\"DOSTUPNO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vracanje vozila 2 preko praga",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije/3/vracanje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije",
+                "3",
+                "vracanje"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kilometraza\": 54000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status = ZAVRSENA\", () => pm.expect(pm.response.json().status).to.eql(\"ZAVRSENA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vozilo 2 je automatski na servisu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "2"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status = NA_SERVISU\", () => pm.expect(pm.response.json().status).to.eql(\"NA_SERVISU\"));",
+                  "pm.test(\"kilometraza = 54000\", () => pm.expect(pm.response.json().kilometraza).to.eql(54000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - vozilo na servisu ne moze da se rezervise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rezervacije",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rezervacije"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voziloId\": 2,\n  \"korisnikId\": 3,\n  \"pocetak\": \"2027-05-01T09:00:00\",\n  \"kraj\": \"2027-05-02T09:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(409));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"servisu\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Servis",
+      "item": [
+        {
+          "name": "Zavrsetak servisa vozila 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/2/zavrsetak-servisa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "2",
+                "zavrsetak-servisa"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status = DOSTUPNO\", () => pm.expect(pm.response.json().status).to.eql(\"DOSTUPNO\"));",
+                  "pm.test(\"kmPoslednjegServisa = 54000\", () => pm.expect(pm.response.json().kmPoslednjegServisa).to.eql(54000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zavrsetak servisa vozila 5",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/5/zavrsetak-servisa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "5",
+                "zavrsetak-servisa"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status = DOSTUPNO\", () => pm.expect(pm.response.json().status).to.eql(\"DOSTUPNO\"));",
+                  "pm.test(\"kmPoslednjegServisa = 102500\", () => pm.expect(pm.response.json().kmPoslednjegServisa).to.eql(102500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - vozilo nije na servisu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/1/zavrsetak-servisa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "1",
+                "zavrsetak-servisa"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(409));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"nije na servisu\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - vozilo ne postoji",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vozila/999/zavrsetak-servisa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vozila",
+                "999",
+                "zavrsetak-servisa"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Greska u jedinstvenom formatu\", () => pm.expect(pm.response.json().status).to.eql(404));",
+                  "pm.test(\"Poruka greske\", () => pm.expect(pm.response.json().detail).to.include(\"999\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
