@@ -183,4 +183,24 @@ public class VoziloDao {
         v.setVersion(rs.getInt("version"));
         return v;
     }
+
+    // posle vracanja vozila upisuje novu kilometrazu
+    public void updateKilometraza(Connection con, int id, int kilometraza) throws SQLException {
+        String sql = "UPDATE vozilo SET kilometraza = ? WHERE vozilo_id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, kilometraza);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
+
+    // zavrsetak servisa: vozilo je opet DOSTUPNO, a servis je uradjen na trenutnoj kilometrazi
+    public void zavrsiServis(Connection con, int id) throws SQLException {
+        String sql = "UPDATE vozilo SET status = 'DOSTUPNO', km_poslednjeg_servisa = kilometraza "
+                + "WHERE vozilo_id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
 }

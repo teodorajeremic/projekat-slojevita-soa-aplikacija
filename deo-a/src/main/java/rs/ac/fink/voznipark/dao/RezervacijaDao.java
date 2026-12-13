@@ -89,4 +89,24 @@ public class RezervacijaDao {
         r.setKreirana(rs.getObject("kreirana", LocalDateTime.class));
         return r;
     }
+
+    // otkazivanje: menja samo status
+    public void updateStatus(Connection con, int id, StatusRezervacije status) throws SQLException {
+        String sql = "UPDATE rezervacija SET status = ? WHERE rezervacija_id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, status.name());
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
+
+    // vracanje vozila: rezervacija postaje ZAVRSENA i pamti se kilometraza
+    public void zavrsi(Connection con, int id, int kmPriVracanju) throws SQLException {
+        String sql = "UPDATE rezervacija SET status = 'ZAVRSENA', km_pri_vracanju = ? WHERE rezervacija_id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, kmPriVracanju);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
 }
