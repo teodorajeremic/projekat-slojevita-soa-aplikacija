@@ -11,7 +11,6 @@ import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 // pristup tabeli rezervacija
 // kao i VoziloDao: konekciju dobija od servisa, ne otvara je, ne zatvara i ne radi commit
@@ -20,12 +19,16 @@ public class RezervacijaDao {
     private static final String COLUMNS =
             "rezervacija_id, vozilo_id, korisnik_id, pocetak, kraj, status, km_pri_vracanju, kreirana";
 
-    public Optional<Rezervacija> findById(Connection con, int id) throws SQLException {
+    // vraca rezervaciju, ili null ako ne postoji
+    public Rezervacija findById(Connection con, int id) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM rezervacija WHERE rezervacija_id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+                if (rs.next()) {
+                    return map(rs);
+                }
+                return null;   // nema takvog reda
             }
         }
     }

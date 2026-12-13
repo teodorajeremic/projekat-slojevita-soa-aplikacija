@@ -23,8 +23,8 @@ import rs.ac.fink.voznipark.model.Vozilo;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 // poslovna logika za rezervacije
 // isti obrazac transakcije kao u VoziloService
@@ -44,9 +44,11 @@ public class RezervacijaService {
             con.setAutoCommit(false);
             con.setReadOnly(true);
             try {
-                RezervacijaDto result = rezervacijaDao.findById(con, id)
-                        .map(RezervacijaDto::from)
-                        .orElseThrow(() -> new NotFoundException("Rezervacija", id));
+                Rezervacija nadjen = rezervacijaDao.findById(con, id);
+                if (nadjen == null) {
+                    throw new NotFoundException("Rezervacija", id);
+                }
+                RezervacijaDto result = RezervacijaDto.from(nadjen);
                 con.commit();
                 return result;
             } catch (SQLException | RuntimeException e) {
@@ -73,8 +75,10 @@ public class RezervacijaService {
             con.setAutoCommit(false);
             con.setReadOnly(true);
             try {
-                List<RezervacijaDto> content = rezervacijaDao.findAll(con, v, s, size, page * size)
-                        .stream().map(RezervacijaDto::from).toList();
+                List<RezervacijaDto> content = new ArrayList<>();
+                for (Rezervacija jedan : rezervacijaDao.findAll(con, v, s, size, page * size)) {
+                    content.add(RezervacijaDto.from(jedan));   // model -> DTO
+                }
                 long total = rezervacijaDao.count(con, v, s);
                 con.commit();
                 return PageDto.of(content, page, size, total);
@@ -105,14 +109,16 @@ public class RezervacijaService {
             con.setAutoCommit(false);
             try {
                 // 1. vozilo postoji i moze da se rezervise
-                Optional<Vozilo> nadjeno;
+                Vozilo v;
                 if (ZASTITA.equals("PESIMISTICKA")) {
                     // mora biti PRVI upit u transakciji
-                    nadjeno = voziloDao.findByIdForUpdate(con, req.voziloId());
+                    v = voziloDao.findByIdForUpdate(con, req.voziloId());
                 } else {
-                    nadjeno = voziloDao.findById(con, req.voziloId());
+                    v = voziloDao.findById(con, req.voziloId());
                 }
-                Vozilo v = nadjeno.orElseThrow(() -> new NotFoundException("Vozilo", req.voziloId()));
+                if (v == null) {
+                    throw new NotFoundException("Vozilo", req.voziloId());
+                }
                 if (v.getStatus() == StatusVozila.NA_SERVISU) {
                     throw new BusinessException("Vozilo je na servisu i ne moze da se rezervise");
                 }
@@ -170,8 +176,10 @@ public class RezervacijaService {
         try (Connection con = ResourcesManager.getConnection()) {
             con.setAutoCommit(false);
             try {
-                Rezervacija r = rezervacijaDao.findById(con, id)
-                        .orElseThrow(() -> new NotFoundException("Rezervacija", id));
+                Rezervacija r = rezervacijaDao.findById(con, id);
+                if (r == null) {
+                    throw new NotFoundException("Rezervacija", id);
+                }
                 if (r.getStatus() != StatusRezervacije.AKTIVNA) {
                     throw new BusinessException("Moze da se otkaze samo aktivna rezervacija, a ova je "
                             + r.getStatus());
@@ -207,16 +215,20 @@ public class RezervacijaService {
             con.setAutoCommit(false);
             try {
                 // 1. rezervacija postoji i aktivna je
-                Rezervacija r = rezervacijaDao.findById(con, id)
-                        .orElseThrow(() -> new NotFoundException("Rezervacija", id));
+                Rezervacija r = rezervacijaDao.findById(con, id);
+                if (r == null) {
+                    throw new NotFoundException("Rezervacija", id);
+                }
                 if (r.getStatus() != StatusRezervacije.AKTIVNA) {
                     throw new BusinessException("Moze da se vrati samo vozilo iz aktivne rezervacije, a ova je "
                             + r.getStatus());
                 }
 
                 // 2. nova kilometraza ne sme biti manja od trenutne
-                Vozilo v = voziloDao.findById(con, r.getVoziloId())
-                        .orElseThrow(() -> new NotFoundException("Vozilo", r.getVoziloId()));
+                Vozilo v = voziloDao.findById(con, r.getVoziloId());
+                if (v == null) {
+                    throw new NotFoundException("Vozilo", r.getVoziloId());
+                }
                 int novaKm = req.kilometraza();
                 if (novaKm < v.getKilometraza()) {
                     throw new BusinessException("Kilometraza " + novaKm

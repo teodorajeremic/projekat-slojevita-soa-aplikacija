@@ -11,7 +11,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 // pristup tabeli vozilo
 // DAO ne otvara i ne zatvara konekciju i ne radi commit
@@ -23,12 +22,16 @@ public class VoziloDao {
             "vozilo_id, registracija, marka, model, godina_proizvodnje, kategorija, status, "
             + "kilometraza, km_poslednjeg_servisa, version";
 
-    public Optional<Vozilo> findById(Connection con, int id) throws SQLException {
+    // vraca vozilo, ili null ako ne postoji
+    public Vozilo findById(Connection con, int id) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM vozilo WHERE vozilo_id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+                if (rs.next()) {
+                    return map(rs);
+                }
+                return null;   // nema takvog reda
             }
         }
     }
@@ -207,12 +210,16 @@ public class VoziloDao {
     // PESIMISTICKA ZASTITA
     // baza zakljucava red vozila do commit-a ili rollback-a ove transakcije
     // svaka druga transakcija koja trazi isti red sa FOR UPDATE ceka dok se on ne otkljuca
-    public Optional<Vozilo> findByIdForUpdate(Connection con, int id) throws SQLException {
+    // vraca vozilo, ili null ako ne postoji
+    public Vozilo findByIdForUpdate(Connection con, int id) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM vozilo WHERE vozilo_id = ? FOR UPDATE";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+                if (rs.next()) {
+                    return map(rs);
+                }
+                return null;   // nema takvog reda
             }
         }
     }

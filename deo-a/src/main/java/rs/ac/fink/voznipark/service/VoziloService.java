@@ -19,6 +19,7 @@ import rs.ac.fink.voznipark.model.Vozilo;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 // poslovna logika za vozila
@@ -39,9 +40,11 @@ public class VoziloService {
             con.setAutoCommit(false); // pocetak transakcije
             con.setReadOnly(true);
             try {
-                VoziloDto result = voziloDao.findById(con, id)
-                        .map(VoziloDto::from)
-                        .orElseThrow(() -> new NotFoundException("Vozilo", id));
+                Vozilo nadjen = voziloDao.findById(con, id);
+                if (nadjen == null) {
+                    throw new NotFoundException("Vozilo", id);
+                }
+                VoziloDto result = VoziloDto.from(nadjen);
                 con.commit();
                 return result;
             } catch (SQLException | RuntimeException e) {
@@ -68,8 +71,10 @@ public class VoziloService {
             con.setAutoCommit(false);
             con.setReadOnly(true);
             try {
-                List<VoziloDto> content = voziloDao.findAll(con, s, k, size, page * size)
-                        .stream().map(VoziloDto::from).toList();
+                List<VoziloDto> content = new ArrayList<>();
+                for (Vozilo jedan : voziloDao.findAll(con, s, k, size, page * size)) {
+                    content.add(VoziloDto.from(jedan));   // model -> DTO
+                }
                 long total = voziloDao.count(con, s, k);
                 con.commit();
                 return PageDto.of(content, page, size, total);
@@ -134,8 +139,10 @@ public class VoziloService {
         try (Connection con = ResourcesManager.getConnection()) {
             con.setAutoCommit(false);
             try {
-                Vozilo v = voziloDao.findById(con, id)
-                        .orElseThrow(() -> new NotFoundException("Vozilo", id));
+                Vozilo v = voziloDao.findById(con, id);
+                if (v == null) {
+                    throw new NotFoundException("Vozilo", id);
+                }
                 if (v.getStatus() == StatusVozila.OTPISANO) {
                     throw new BusinessException("Otpisano vozilo ne moze da se menja");
                 }
@@ -167,8 +174,10 @@ public class VoziloService {
         try (Connection con = ResourcesManager.getConnection()) {
             con.setAutoCommit(false);
             try {
-                Vozilo v = voziloDao.findById(con, id)
-                        .orElseThrow(() -> new NotFoundException("Vozilo", id));
+                Vozilo v = voziloDao.findById(con, id);
+                if (v == null) {
+                    throw new NotFoundException("Vozilo", id);
+                }
                 if (v.getStatus() != StatusVozila.OTPISANO) {
                     if (voziloDao.hasAktivneRezervacije(con, id)) {
                         throw new BusinessException("Vozilo ima aktivne rezervacije i ne moze da se otpise");
@@ -190,8 +199,10 @@ public class VoziloService {
         try (Connection con = ResourcesManager.getConnection()) {
             con.setAutoCommit(false);
             try {
-                Vozilo v = voziloDao.findById(con, id)
-                        .orElseThrow(() -> new NotFoundException("Vozilo", id));
+                Vozilo v = voziloDao.findById(con, id);
+                if (v == null) {
+                    throw new NotFoundException("Vozilo", id);
+                }
                 if (v.getStatus() != StatusVozila.NA_SERVISU) {
                     throw new BusinessException("Vozilo nije na servisu");
                 }
