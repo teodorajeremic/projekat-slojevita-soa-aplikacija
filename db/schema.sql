@@ -8,6 +8,9 @@
 --   SOURCE db/data.sql;
 -- =====================================================================
 
+-- ENGINE=InnoDB je obavezan: samo InnoDB ima transakcije (commit/rollback) i zakljucavanje
+-- redova (SELECT ... FOR UPDATE). WampServer podrazumevano pravi MyISAM tabele, koje to nemaju.
+
 DROP TABLE IF EXISTS servis;
 DROP TABLE IF EXISTS rezervacija;
 DROP TABLE IF EXISTS vozilo;
@@ -22,7 +25,7 @@ CREATE TABLE korisnik (
     PRIMARY KEY (korisnik_id),
     CONSTRAINT uq_korisnik_korisnicko_ime UNIQUE (korisnicko_ime),
     CONSTRAINT uq_korisnik_email UNIQUE (email)
-);
+) ENGINE=InnoDB;
 
 -- Vozilo u voznom parku (kapacitet: najvise 19 vozila koja nisu OTPISANA)
 CREATE TABLE vozilo (
@@ -42,7 +45,7 @@ CREATE TABLE vozilo (
     CONSTRAINT ck_vozilo_status CHECK (status IN ('DOSTUPNO', 'NA_SERVISU', 'OTPISANO')),
     CONSTRAINT ck_vozilo_km CHECK (kilometraza >= 0 AND km_poslednjeg_servisa >= 0
                                    AND km_poslednjeg_servisa <= kilometraza)
-);
+) ENGINE=InnoDB;
 
 -- Rezervacija vozila za termin [pocetak, kraj)
 CREATE TABLE rezervacija (
@@ -59,7 +62,7 @@ CREATE TABLE rezervacija (
     CONSTRAINT fk_rezervacija_korisnik FOREIGN KEY (korisnik_id) REFERENCES korisnik (korisnik_id),
     CONSTRAINT ck_rezervacija_termin CHECK (pocetak < kraj),
     CONSTRAINT ck_rezervacija_status CHECK (status IN ('AKTIVNA', 'OTKAZANA', 'ZAVRSENA'))
-);
+) ENGINE=InnoDB;
 -- Ubrzava proveru preklapanja termina za isto vozilo i brojanje aktivnih po korisniku
 CREATE INDEX ix_rezervacija_vozilo_termin ON rezervacija (vozilo_id, status, pocetak, kraj);
 CREATE INDEX ix_rezervacija_korisnik_status ON rezervacija (korisnik_id, status);
@@ -74,4 +77,4 @@ CREATE TABLE servis (
     opis           VARCHAR(255)  NOT NULL,
     PRIMARY KEY (servis_id),
     CONSTRAINT fk_servis_vozilo FOREIGN KEY (vozilo_id) REFERENCES vozilo (vozilo_id)
-);
+) ENGINE=InnoDB;
