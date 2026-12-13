@@ -1,0 +1,30 @@
+# Podesavanja Dela B
+# Baza je ista kao u Delu A
+# a sema se pravi rucno skriptom db/schema.sql.
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: vozni-park-deo-b
+  datasource:
+    url: jdbc:mysql://localhost:3308/vozni_park?serverTimezone=Europe/Belgrade&sslMode=DISABLED&allowPublicKeyRetrieval=true
+    username: root
+    password:
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    hibernate:
+      ddl-auto: validate          # Hibernate NE menja semu, samo proverava da li se entiteti poklapaju sa njom
+    open-in-view: false           # lazy ucitavanje van transakcije nije dozvoljeno
+    properties:
+      hibernate:
+        format_sql: true          # SQL u logu formatiran za poredjenje sa Delom A
+  sql:
+    init:
+      mode: never                 # Spring ne pokrece nikakve SQL skripte, semu pravimo rucno
+
+logging:
+  level:
+    org.hibernate.SQL: debug      # ispis svakog SQL upita koji generise Hibernate
