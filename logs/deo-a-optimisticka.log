@@ -1,65 +1,66 @@
 Test konkurentnosti: deo-a-optimisticka (indeks 309/2026)
-Vreme: 2026-12-13T17:47:28
-50 istovremenih rezervacija vozila 1 za termin 2027-06-01T09:00:00 - 2027-06-03T09:00:00
+Vreme: 2026-12-13T19:00:49
+50 istovremenih rezervacija vozila 1 (BG-309-LT) za termin 2027-06-01T09:00:00 - 2027-06-03T09:00:00
+Korisnici: load309_01 ... load309_50
 
-409 korisnik 4
-409 korisnik 5
-409 korisnik 6
-409 korisnik 7
-409 korisnik 8
-409 korisnik 9
-409 korisnik 10
-409 korisnik 11
-409 korisnik 12
-409 korisnik 13
-409 korisnik 14
-409 korisnik 15
-409 korisnik 16
-409 korisnik 17
-409 korisnik 18
-409 korisnik 19
-409 korisnik 20
-409 korisnik 21
-409 korisnik 22
-409 korisnik 23
-409 korisnik 24
-409 korisnik 25
-409 korisnik 26
-409 korisnik 27
-409 korisnik 28
-409 korisnik 29
-409 korisnik 30
-409 korisnik 31
-409 korisnik 32
-409 korisnik 33
-409 korisnik 34
-409 korisnik 35
-201 korisnik 36
-409 korisnik 37
-409 korisnik 38
-409 korisnik 39
-409 korisnik 40
-409 korisnik 41
-409 korisnik 42
-409 korisnik 43
-409 korisnik 44
-409 korisnik 45
-409 korisnik 46
-409 korisnik 47
-409 korisnik 48
-409 korisnik 49
-409 korisnik 50
-409 korisnik 51
-409 korisnik 52
-409 korisnik 53
+409 korisnik 4 (load309_01)
+409 korisnik 5 (load309_02)
+409 korisnik 6 (load309_03)
+409 korisnik 7 (load309_04)
+409 korisnik 8 (load309_05)
+409 korisnik 9 (load309_06)
+409 korisnik 10 (load309_07)
+409 korisnik 11 (load309_08)
+409 korisnik 12 (load309_09)
+409 korisnik 13 (load309_10)
+409 korisnik 14 (load309_11)
+409 korisnik 15 (load309_12)
+409 korisnik 16 (load309_13)
+409 korisnik 17 (load309_14)
+409 korisnik 18 (load309_15)
+409 korisnik 19 (load309_16)
+409 korisnik 20 (load309_17)
+409 korisnik 21 (load309_18)
+409 korisnik 22 (load309_19)
+409 korisnik 23 (load309_20)
+409 korisnik 24 (load309_21)
+409 korisnik 25 (load309_22)
+409 korisnik 26 (load309_23)
+409 korisnik 27 (load309_24)
+409 korisnik 28 (load309_25)
+409 korisnik 29 (load309_26)
+409 korisnik 30 (load309_27)
+409 korisnik 31 (load309_28)
+409 korisnik 32 (load309_29)
+409 korisnik 33 (load309_30)
+409 korisnik 34 (load309_31)
+409 korisnik 35 (load309_32)
+409 korisnik 36 (load309_33)
+409 korisnik 37 (load309_34)
+409 korisnik 38 (load309_35)
+409 korisnik 39 (load309_36)
+409 korisnik 40 (load309_37)
+409 korisnik 41 (load309_38)
+409 korisnik 42 (load309_39)
+409 korisnik 43 (load309_40)
+409 korisnik 44 (load309_41)
+409 korisnik 45 (load309_42)
+409 korisnik 46 (load309_43)
+409 korisnik 47 (load309_44)
+409 korisnik 48 (load309_45)
+409 korisnik 49 (load309_46)
+409 korisnik 50 (load309_47)
+201 korisnik 51 (load309_48)
+409 korisnik 52 (load309_49)
+409 korisnik 53 (load309_50)
 
 REZULTAT
 Uspesnih (201):            1
 Odbijenih (409):           49
 Ostalih odgovora:          0
-Aktivnih rezervacija u bazi za vozilo 1: 1
-Trajanje:                  397 ms
+Aktivnih rezervacija u bazi za vozilo BG-309-LT: 1
+Trajanje:                  354 ms
 ISPRAVNO: vozilo je rezervisano tacno jednom
 
 Odgovor servera (GET aktivne rezervacije vozila 1):
-{"content":[{"id":7,"voziloId":1,"korisnikId":36,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:47:28"}],"page":0,"size":100,"totalElements":1,"totalPages":1}
+{"content":[{"id":7,"voziloId":1,"korisnikId":51,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T19:00:49"}],"page":0,"size":100,"totalElements":1,"totalPages":1}

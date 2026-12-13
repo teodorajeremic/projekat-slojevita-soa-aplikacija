@@ -29,7 +29,8 @@ public class LoadClient {
 
     static final String BASE_URL = "http://localhost:8080";
     static final int BROJ_ZAHTEVA = 50;
-    static final int VOZILO_ID = 1;                  // BG-309-LT, vozilo za test opterecenja
+    static final int VOZILO_ID = 1;                  // vozilo za test opterecenja
+    static final String VOZILO_REGISTRACIJA = "BG-309-LT";
     static final int PRVI_KORISNIK_ID = 4;           // load309_01 ima id 4, load309_50 ima id 53
     static final String POCETAK = "2027-06-01T09:00:00";
     static final String KRAJ = "2027-06-03T09:00:00";
@@ -54,8 +55,10 @@ public class LoadClient {
 
         log("Test konkurentnosti: " + naziv + " (indeks 309/2026)");
         log("Vreme: " + LocalDateTime.now().withNano(0));
-        log(BROJ_ZAHTEVA + " istovremenih rezervacija vozila " + VOZILO_ID
-                + " za termin " + POCETAK + " - " + KRAJ);
+        log(BROJ_ZAHTEVA + " istovremenih rezervacija vozila " + VOZILO_ID + " (" + VOZILO_REGISTRACIJA
+                + ") za termin " + POCETAK + " - " + KRAJ);
+        log("Korisnici: " + korisnickoIme(PRVI_KORISNIK_ID) + " ... "
+                + korisnickoIme(PRVI_KORISNIK_ID + BROJ_ZAHTEVA - 1));
         log("");
 
         // 1. pripremimo 50 zadataka; svi cekaju na isti "start" signal
@@ -80,7 +83,7 @@ public class LoadClient {
         int odbijeno = 0;
         int ostalo = 0;
         for (Future<String> f : rezultati) {
-            String odgovor = f.get();                // na primer "201 korisnik 7"
+            String odgovor = f.get();                // na primer "201 korisnik 7 (load309_04)"
             log(odgovor);
             if (odgovor.startsWith("201")) {
                 uspesno++;
@@ -102,7 +105,7 @@ public class LoadClient {
         log("Uspesnih (201):            " + uspesno);
         log("Odbijenih (409):           " + odbijeno);
         log("Ostalih odgovora:          " + ostalo);
-        log("Aktivnih rezervacija u bazi za vozilo " + VOZILO_ID + ": " + uBazi);
+        log("Aktivnih rezervacija u bazi za vozilo " + VOZILO_REGISTRACIJA + ": " + uBazi);
         log("Trajanje:                  " + trajanje + " ms");
         log(uBazi == 1 ? "ISPRAVNO: vozilo je rezervisano tacno jednom"
                        : "GRESKA: dvostruka rezervacija, vozilo je rezervisano " + uBazi + " puta");
@@ -118,7 +121,7 @@ public class LoadClient {
         System.out.println("Log je upisan u " + fajl.toAbsolutePath().normalize());
     }
 
-    // salje jednu rezervaciju i vraca "status korisnik X"
+    // salje jednu rezervaciju i vraca "status korisnik X (load309_YY)"
     static String posaljiRezervaciju(int korisnikId) {
         String json = "{\"voziloId\":" + VOZILO_ID + ",\"korisnikId\":" + korisnikId
                 + ",\"pocetak\":\"" + POCETAK + "\",\"kraj\":\"" + KRAJ + "\"}";
@@ -128,10 +131,16 @@ public class LoadClient {
                 .build();
         try {
             HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
-            return res.statusCode() + " korisnik " + korisnikId;
+            return res.statusCode() + " korisnik " + korisnikId + " (" + korisnickoIme(korisnikId) + ")";
         } catch (IOException | InterruptedException e) {
-            return "GRESKA korisnik " + korisnikId + ": " + e.getMessage();
+            return "GRESKA korisnik " + korisnikId + " (" + korisnickoIme(korisnikId) + "): " + e.getMessage();
         }
+    }
+
+    // korisnik sa id 4 je load309_01, sa id 5 je load309_02 ... (vidi db/data.sql)
+    static String korisnickoIme(int korisnikId) {
+        int redniBroj = korisnikId - PRVI_KORISNIK_ID + 1;
+        return String.format("load309_%02d", redniBroj);
     }
 
     static String get(String putanja) throws IOException, InterruptedException {
