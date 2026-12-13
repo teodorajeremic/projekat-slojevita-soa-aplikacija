@@ -1,0 +1,65 @@
+Test konkurentnosti: deo-a-optimisticka (indeks 309/2026)
+Vreme: 2026-12-13T17:47:28
+50 istovremenih rezervacija vozila 1 za termin 2027-06-01T09:00:00 - 2027-06-03T09:00:00
+
+409 korisnik 4
+409 korisnik 5
+409 korisnik 6
+409 korisnik 7
+409 korisnik 8
+409 korisnik 9
+409 korisnik 10
+409 korisnik 11
+409 korisnik 12
+409 korisnik 13
+409 korisnik 14
+409 korisnik 15
+409 korisnik 16
+409 korisnik 17
+409 korisnik 18
+409 korisnik 19
+409 korisnik 20
+409 korisnik 21
+409 korisnik 22
+409 korisnik 23
+409 korisnik 24
+409 korisnik 25
+409 korisnik 26
+409 korisnik 27
+409 korisnik 28
+409 korisnik 29
+409 korisnik 30
+409 korisnik 31
+409 korisnik 32
+409 korisnik 33
+409 korisnik 34
+409 korisnik 35
+201 korisnik 36
+409 korisnik 37
+409 korisnik 38
+409 korisnik 39
+409 korisnik 40
+409 korisnik 41
+409 korisnik 42
+409 korisnik 43
+409 korisnik 44
+409 korisnik 45
+409 korisnik 46
+409 korisnik 47
+409 korisnik 48
+409 korisnik 49
+409 korisnik 50
+409 korisnik 51
+409 korisnik 52
+409 korisnik 53
+
+REZULTAT
+Uspesnih (201):            1
+Odbijenih (409):           49
+Ostalih odgovora:          0
+Aktivnih rezervacija u bazi za vozilo 1: 1
+Trajanje:                  397 ms
+ISPRAVNO: vozilo je rezervisano tacno jednom
+
+Odgovor servera (GET aktivne rezervacije vozila 1):
+{"content":[{"id":7,"voziloId":1,"korisnikId":36,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:47:28"}],"page":0,"size":100,"totalElements":1,"totalPages":1}

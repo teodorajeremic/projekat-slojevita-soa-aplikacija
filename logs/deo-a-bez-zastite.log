@@ -1,0 +1,65 @@
+Test konkurentnosti: deo-a-bez-zastite (indeks 309/2026)
+Vreme: 2026-12-13T17:42:47
+50 istovremenih rezervacija vozila 1 za termin 2027-06-01T09:00:00 - 2027-06-03T09:00:00
+
+409 korisnik 4
+409 korisnik 5
+409 korisnik 6
+409 korisnik 7
+409 korisnik 8
+409 korisnik 9
+409 korisnik 10
+409 korisnik 11
+409 korisnik 12
+409 korisnik 13
+409 korisnik 14
+201 korisnik 15
+201 korisnik 16
+409 korisnik 17
+409 korisnik 18
+409 korisnik 19
+201 korisnik 20
+409 korisnik 21
+409 korisnik 22
+409 korisnik 23
+201 korisnik 24
+409 korisnik 25
+201 korisnik 26
+409 korisnik 27
+201 korisnik 28
+409 korisnik 29
+409 korisnik 30
+409 korisnik 31
+409 korisnik 32
+409 korisnik 33
+409 korisnik 34
+201 korisnik 35
+409 korisnik 36
+409 korisnik 37
+409 korisnik 38
+409 korisnik 39
+409 korisnik 40
+409 korisnik 41
+201 korisnik 42
+409 korisnik 43
+409 korisnik 44
+409 korisnik 45
+201 korisnik 46
+409 korisnik 47
+409 korisnik 48
+201 korisnik 49
+409 korisnik 50
+409 korisnik 51
+409 korisnik 52
+201 korisnik 53
+
+REZULTAT
+Uspesnih (201):            11
+Odbijenih (409):           39
+Ostalih odgovora:          0
+Aktivnih rezervacija u bazi za vozilo 1: 11
+Trajanje:                  433 ms
+GRESKA: dvostruka rezervacija, vozilo je rezervisano 11 puta
+
+Odgovor servera (GET aktivne rezervacije vozila 1):
+{"content":[{"id":7,"voziloId":1,"korisnikId":46,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":8,"voziloId":1,"korisnikId":24,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":9,"voziloId":1,"korisnikId":53,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":10,"voziloId":1,"korisnikId":35,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":11,"voziloId":1,"korisnikId":26,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":12,"voziloId":1,"korisnikId":20,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":13,"voziloId":1,"korisnikId":42,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":14,"voziloId":1,"korisnikId":15,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":15,"voziloId":1,"korisnikId":49,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":16,"voziloId":1,"korisnikId":16,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"},{"id":17,"voziloId":1,"korisnikId":28,"pocetak":"2027-06-01T09:00:00","kraj":"2027-06-03T09:00:00","status":"AKTIVNA","kmPriVracanju":null,"kreirana":"2026-12-13T17:42:47"}],"page":0,"size":100,"totalElements":11,"totalPages":1}
