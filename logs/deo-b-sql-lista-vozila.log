@@ -1,0 +1,25 @@
+# Deo B - lista vozila sa filterom (Specification + Pageable)
+# Zahtev: GET http://localhost:8080/api/vozila?status=DOSTUPNO&kategorija=KOMBI&page=0&size=5
+# Hibernate SQL log (logging.level.org.hibernate.SQL: debug), 14.12.2026, baza resetovana.
+# Count upit se ne izvrsava: rezultat staje na prvu stranicu, pa Spring zna ukupan broj.
+
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.status=? 
+        and v1_0.kategorija=? 
+    order by
+        v1_0.vozilo_id 
+    limit
+        ?, ?

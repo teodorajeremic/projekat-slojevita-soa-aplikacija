@@ -1,0 +1,61 @@
+# Deo B - rezervacija vozila, rezervacija.zastita: OPTIMISTICKA (@Version + @Lock(OPTIMISTIC_FORCE_INCREMENT))
+# Zahtev: Postman "Rezervacija vozila 4 (201)" -> 201, baza resetovana, 14.12.2026.
+# Redosled upita: vozilo (obican SELECT), korisnik, broj aktivnih rezervacija korisnika,
+# preklapanje termina, INSERT rezervacije i na kraju UPDATE verzije vozila (posle INSERT-a).
+
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.vozilo_id=?
+    select
+        k1_0.korisnik_id,
+        k1_0.email,
+        k1_0.ime_prezime,
+        k1_0.korisnicko_ime 
+    from
+        korisnik k1_0 
+    where
+        k1_0.korisnik_id=?
+    select
+        count(r1_0.rezervacija_id) 
+    from
+        rezervacija r1_0 
+    join
+        korisnik k1_0 
+            on k1_0.korisnik_id=r1_0.korisnik_id 
+    where
+        k1_0.korisnik_id=? 
+        and r1_0.status=?
+    select
+        count(r1_0.rezervacija_id) 
+    from
+        rezervacija r1_0 
+    where
+        r1_0.vozilo_id=? 
+        and r1_0.status=? 
+        and r1_0.pocetak<? 
+        and r1_0.kraj>?
+    insert 
+    into
+        rezervacija
+        (km_pri_vracanju, korisnik_id, kraj, kreirana, pocetak, status, vozilo_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?)
+    update
+        vozilo 
+    set
+        version=? 
+    where
+        vozilo_id=? 
+        and version=?
