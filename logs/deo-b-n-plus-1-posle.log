@@ -1,0 +1,33 @@
+# Deo B - lista rezervacija SA @EntityGraph(attributePaths = "vozilo")
+# Zahtev: GET http://localhost:8080/api/rezervacije   (baza resetovana: 6 rezervacija, 6 razlicitih vozila)
+# Hibernate SQL log (logging.level.org.hibernate.SQL: debug), 14.12.2026.
+# Rezultat: 1 upit (rezervacija JOIN vozilo).
+
+    select
+        r1_0.rezervacija_id,
+        r1_0.km_pri_vracanju,
+        r1_0.korisnik_id,
+        r1_0.kraj,
+        r1_0.kreirana,
+        r1_0.pocetak,
+        r1_0.status,
+        r1_0.vozilo_id,
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        rezervacija r1_0 
+    join
+        vozilo v1_0 
+            on v1_0.vozilo_id=r1_0.vozilo_id 
+    order by
+        r1_0.rezervacija_id 
+    limit
+        ?, ?

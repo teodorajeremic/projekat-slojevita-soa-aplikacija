@@ -1,5 +1,9 @@
 package rs.ac.fink.voznipark.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -13,6 +17,19 @@ import java.time.LocalDateTime;
 // JpaSpecificationExecutor: lista sa filterima, kao kod vozila
 public interface RezervacijaRepository extends JpaRepository<Rezervacija, Integer>,
         JpaSpecificationExecutor<Rezervacija> {
+
+    // lista rezervacija - ista metoda koju vec imamo iz JpaSpecificationExecutor,
+    // samo joj dodajemo @EntityGraph
+    //
+    // N+1 PROBLEM: vozilo u rezervaciji je LAZY, pa bez ove anotacije Hibernate radi
+    //   1 upit za stranicu rezervacija, pa jos po 1 upit za vozilo svake rezervacije
+    //   (kad RezervacijaDto.from trazi registraciju) = 1 + N upita
+    // @EntityGraph(attributePaths = "vozilo") kaze: vozilo ucitaj ODMAH, u istom upitu
+    //   Hibernate tada pravi jedan SELECT sa JOIN vozilo, kao nas rucni upit u delu A
+    // da bi se N+1 video u logu, dovoljno je zakomentarisati liniju sa @EntityGraph
+    @Override
+    @EntityGraph(attributePaths = "vozilo")
+    Page<Rezervacija> findAll(Specification<Rezervacija> spec, Pageable pageable);
 
     // da li vozilo ima rezervaciju u datom statusu (otpis vozila)
     boolean existsByVozilo_IdAndStatus(Integer voziloId, StatusRezervacije status);

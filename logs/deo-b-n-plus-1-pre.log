@@ -1,0 +1,117 @@
+# Deo B - lista rezervacija BEZ @EntityGraph (N+1 problem)
+# Zahtev: GET http://localhost:8080/api/rezervacije   (baza resetovana: 6 rezervacija, 6 razlicitih vozila)
+# Hibernate SQL log (logging.level.org.hibernate.SQL: debug), 14.12.2026.
+# Rezultat: 1 upit za stranicu rezervacija + 6 upita za vozila = 7 upita.
+# Count upit se ne izvrsava: na prvoj stranici je manje redova od size (20), pa Spring zna ukupan broj.
+
+    select
+        r1_0.rezervacija_id,
+        r1_0.km_pri_vracanju,
+        r1_0.korisnik_id,
+        r1_0.kraj,
+        r1_0.kreirana,
+        r1_0.pocetak,
+        r1_0.status,
+        r1_0.vozilo_id 
+    from
+        rezervacija r1_0 
+    order by
+        r1_0.rezervacija_id 
+    limit
+        ?, ?
+2026-12-14T15:16:16.231+01:00 DEBUG 16532 --- [vozni-park-deo-b] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.vozilo_id=?
+2026-12-14T15:16:16.241+01:00 DEBUG 16532 --- [vozni-park-deo-b] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.vozilo_id=?
+2026-12-14T15:16:16.244+01:00 DEBUG 16532 --- [vozni-park-deo-b] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.vozilo_id=?
+2026-12-14T15:16:16.247+01:00 DEBUG 16532 --- [vozni-park-deo-b] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.vozilo_id=?
+2026-12-14T15:16:16.249+01:00 DEBUG 16532 --- [vozni-park-deo-b] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.vozilo_id=?
+2026-12-14T15:16:16.251+01:00 DEBUG 16532 --- [vozni-park-deo-b] [nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        v1_0.vozilo_id,
+        v1_0.godina_proizvodnje,
+        v1_0.kategorija,
+        v1_0.kilometraza,
+        v1_0.km_poslednjeg_servisa,
+        v1_0.marka,
+        v1_0.model,
+        v1_0.registracija,
+        v1_0.status,
+        v1_0.version 
+    from
+        vozilo v1_0 
+    where
+        v1_0.vozilo_id=?
