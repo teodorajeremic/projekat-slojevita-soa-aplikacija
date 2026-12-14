@@ -734,7 +734,8 @@
                   "    pm.expect(b.pocetak).to.eql(\"2027-03-01T09:00:00\");",
                   "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/rezervacije/\" + b.id);",
                   "});",
-                  "pm.collectionVariables.set(\"rezervacijaId\", pm.response.json().id);"
+                  "pm.collectionVariables.set(\"rezervacijaId\", pm.response.json().id);",
+                  "pm.test(\"Registracija vozila u odgovoru\", () => pm.expect(pm.response.json().registracija).to.eql(\"BG-309-AC\"));"
                 ]
               }
             }
@@ -764,7 +765,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Ista rezervacija\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"rezervacijaId\"))));"
+                  "pm.test(\"Ista rezervacija\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"rezervacijaId\"))));",
+                  "pm.test(\"Registracija vozila u odgovoru\", () => pm.expect(pm.response.json().registracija).to.eql(\"BG-309-AC\"));"
                 ]
               }
             }

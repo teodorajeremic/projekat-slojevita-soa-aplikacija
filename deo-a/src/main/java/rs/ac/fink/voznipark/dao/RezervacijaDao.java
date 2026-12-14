@@ -16,12 +16,15 @@ import java.util.List;
 // kao i VoziloDao: konekciju dobija od servisa, ne otvara je, ne zatvara i ne radi commit
 public class RezervacijaDao {
 
+    // registracija se cita iz tabele vozilo
     private static final String COLUMNS =
-            "rezervacija_id, vozilo_id, korisnik_id, pocetak, kraj, status, km_pri_vracanju, kreirana";
+            "r.rezervacija_id, r.vozilo_id, v.registracija, r.korisnik_id, r.pocetak, r.kraj, r.status, "
+            + "r.km_pri_vracanju, r.kreirana";
+    private static final String FROM = " FROM rezervacija r JOIN vozilo v ON v.vozilo_id = r.vozilo_id";
 
     // vraca rezervaciju, ili null ako ne postoji
     public Rezervacija findById(Connection con, int id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM rezervacija WHERE rezervacija_id = ?";
+        String sql = "SELECT " + COLUMNS + FROM + " WHERE r.rezervacija_id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -86,6 +89,7 @@ public class RezervacijaDao {
         Rezervacija r = new Rezervacija();
         r.setId(rs.getInt("rezervacija_id"));
         r.setVoziloId(rs.getInt("vozilo_id"));
+        r.setRegistracija(rs.getString("registracija"));
         r.setKorisnikId(rs.getInt("korisnik_id"));
         r.setPocetak(rs.getObject("pocetak", LocalDateTime.class));
         r.setKraj(rs.getObject("kraj", LocalDateTime.class));
@@ -120,8 +124,8 @@ public class RezervacijaDao {
     public List<Rezervacija> findAll(Connection con, Integer voziloId, StatusRezervacije status,
                                      int limit, int offset) throws SQLException {
         List<Object> params = new ArrayList<>();
-        String sql = "SELECT " + COLUMNS + " FROM rezervacija" + where(voziloId, status, params)
-                + " ORDER BY rezervacija_id LIMIT ? OFFSET ?";
+        String sql = "SELECT " + COLUMNS + FROM + where(voziloId, status, params)
+                + " ORDER BY r.rezervacija_id LIMIT ? OFFSET ?";
         params.add(limit);
         params.add(offset);
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -141,7 +145,7 @@ public class RezervacijaDao {
     // ukupan broj rezervacija za iste filtere
     public long count(Connection con, Integer voziloId, StatusRezervacije status) throws SQLException {
         List<Object> params = new ArrayList<>();
-        String sql = "SELECT COUNT(*) FROM rezervacija" + where(voziloId, status, params);
+        String sql = "SELECT COUNT(*) FROM rezervacija r" + where(voziloId, status, params);
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             for (int i = 0; i < params.size(); i++) {
                 ps.setObject(i + 1, params.get(i));
@@ -157,11 +161,11 @@ public class RezervacijaDao {
     private String where(Integer voziloId, StatusRezervacije status, List<Object> params) {
         List<String> uslovi = new ArrayList<>();
         if (voziloId != null) {
-            uslovi.add("vozilo_id = ?");
+            uslovi.add("r.vozilo_id = ?");
             params.add(voziloId);
         }
         if (status != null) {
-            uslovi.add("status = ?");
+            uslovi.add("r.status = ?");
             params.add(status.name());
         }
         return uslovi.isEmpty() ? "" : " WHERE " + String.join(" AND ", uslovi);

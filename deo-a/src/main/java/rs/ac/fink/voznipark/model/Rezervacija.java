@@ -8,6 +8,7 @@ public class Rezervacija {
 
     private int id;
     private int voziloId;
+    private String registracija;   // nije kolona tabele rezervacija, dolazi iz JOIN-a sa tabelom vozilo
     private int korisnikId;
     private LocalDateTime pocetak;
     private LocalDateTime kraj;
@@ -20,6 +21,9 @@ public class Rezervacija {
 
     public int getVoziloId() { return voziloId; }
     public void setVoziloId(int voziloId) { this.voziloId = voziloId; }
+
+    public String getRegistracija() { return registracija; }
+    public void setRegistracija(String registracija) { this.registracija = registracija; }
 
     public int getKorisnikId() { return korisnikId; }
     public void setKorisnikId(int korisnikId) { this.korisnikId = korisnikId; }

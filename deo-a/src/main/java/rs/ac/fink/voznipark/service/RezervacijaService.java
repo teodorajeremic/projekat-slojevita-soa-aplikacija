@@ -152,6 +152,7 @@ public class RezervacijaService {
                 // 4. upis
                 Rezervacija r = new Rezervacija();
                 r.setVoziloId(req.voziloId());
+                r.setRegistracija(v.getRegistracija());   // vozilo je vec ucitano u koraku 1
                 r.setKorisnikId(req.korisnikId());
                 r.setPocetak(req.pocetak());
                 r.setKraj(req.kraj());
