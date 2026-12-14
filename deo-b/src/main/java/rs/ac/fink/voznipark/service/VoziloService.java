@@ -13,6 +13,7 @@ import rs.ac.fink.voznipark.dto.PageDto;
 import rs.ac.fink.voznipark.dto.UpdateVoziloRequest;
 import rs.ac.fink.voznipark.dto.VoziloDto;
 import rs.ac.fink.voznipark.entity.Kategorija;
+import rs.ac.fink.voznipark.entity.Servis;
 import rs.ac.fink.voznipark.entity.StatusRezervacije;
 import rs.ac.fink.voznipark.entity.StatusVozila;
 import rs.ac.fink.voznipark.entity.Vozilo;
@@ -20,9 +21,11 @@ import rs.ac.fink.voznipark.exception.BusinessException;
 import rs.ac.fink.voznipark.exception.NotFoundException;
 import rs.ac.fink.voznipark.exception.ValidationException;
 import rs.ac.fink.voznipark.repository.RezervacijaRepository;
+import rs.ac.fink.voznipark.repository.ServisRepository;
 import rs.ac.fink.voznipark.repository.VoziloRepository;
 import rs.ac.fink.voznipark.repository.VoziloSpecs;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -37,12 +40,15 @@ public class VoziloService {
 
     private final VoziloRepository voziloRepository;
     private final RezervacijaRepository rezervacijaRepository;
+    private final ServisRepository servisRepository;
 
     // Spring sam prosledjuje repozitorijume
     // u delu A smo pisali new VoziloDao()
-    public VoziloService(VoziloRepository voziloRepository, RezervacijaRepository rezervacijaRepository) {
+    public VoziloService(VoziloRepository voziloRepository, RezervacijaRepository rezervacijaRepository,
+                         ServisRepository servisRepository) {
         this.voziloRepository = voziloRepository;
         this.rezervacijaRepository = rezervacijaRepository;
+        this.servisRepository = servisRepository;
     }
 
     // citanje
@@ -133,6 +139,25 @@ public class VoziloService {
             }
             v.setStatus(StatusVozila.OTPISANO);   // UPDATE na kraju transakcije, kao gore
         }
+    }
+
+    // zavrsetak servisa: vozilo je ponovo DOSTUPNO, a brojanje km do sledeceg servisa krece ispocetka
+    @Transactional
+    public VoziloDto zavrsiServis(int id) {
+        Vozilo v = nadjiVozilo(id);
+        if (v.getStatus() != StatusVozila.NA_SERVISU) {
+            throw new BusinessException("Vozilo nije na servisu");
+        }
+
+        v.setStatus(StatusVozila.DOSTUPNO);
+        v.setKmPoslednjegServisa(v.getKilometraza());
+
+        // zatvara servis koji je u toku (onaj kome je zavrsetak jos NULL)
+        Optional<Servis> uToku = servisRepository.findByVozilo_IdAndZavrsetakIsNull(id);
+        if (uToku.isPresent()) {
+            uToku.get().setZavrsetak(LocalDateTime.now().withNano(0));
+        }
+        return VoziloDto.from(v);
     }
 
     // pom

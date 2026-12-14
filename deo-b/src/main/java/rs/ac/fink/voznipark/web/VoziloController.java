@@ -68,4 +68,10 @@ public class VoziloController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    // POST /api/vozila/{id}/zavrsetak-servisa (bez body-ja)
+    @PostMapping("/{id}/zavrsetak-servisa")
+    public VoziloDto zavrsiServis(@PathVariable("id") int id) {
+        return service.zavrsiServis(id);
+    }
 }
