@@ -1,5 +1,6 @@
 package rs.ac.fink.voznipark.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -37,6 +38,12 @@ import java.util.Optional;
 public class RezervacijaService {
 
     private static final int MAX_SIZE = 100;
+
+    // koja zastita od istovremenih zahteva se koristi: PESIMISTICKA ili OPTIMISTICKA
+    // bira se u application.yml (rezervacija.zastita), kao u delu A u app.properties
+    // @Value: Spring upisuje vrednost iz application.yml u ovo polje
+    @Value("${rezervacija.zastita}")
+    private String zastita;
 
     private final RezervacijaRepository rezervacijaRepository;
     private final VoziloRepository voziloRepository;
@@ -85,15 +92,20 @@ public class RezervacijaService {
     // izmene
 
     // rezervacija vozila za termin [pocetak, kraj)
-    // OVO JE ZA SADA VERZIJA BEZ ZASTITE od istovremenih zahteva
-    // pesimisticku i optimisticku verziju dodajemo u koraku konkurentnosti
+    // obrazac je isti kao u delu A: proveri da li je termin slobodan, pa upisi
+    //  - PESIMISTICKA: red vozila se zakljuca (FOR UPDATE) na pocetku, pa zahtevi za isto vozilo
+    //    idu jedan po jedan; svaki sledeci vidi rezervaciju prethodnog i dobije 409
+    //  - OPTIMISTICKA: nista se ne zakljucava
+    //    na kraju transakcije se poveca verzija vozila,
+    //    i ako je neko drugi stigao pre nas, transakcija se ponistava i dobijamo 409
     @Transactional
     public RezervacijaDto create(CreateRezervacijaRequest req) {
         // 0. termin (polja su sigurno popunjena, to je proverio @Valid u kontroleru)
         proveriTermin(req.pocetak(), req.kraj());
 
         // 1. vozilo postoji i moze da se rezervise
-        Vozilo v = nadjiVozilo(req.voziloId());
+        //    kod pesimisticke ovo mora biti PRVI upit u transakciji
+        Vozilo v = nadjiVoziloZaRezervaciju(req.voziloId());
         if (v.getStatus() == StatusVozila.NA_SERVISU) {
             throw new BusinessException("Vozilo je na servisu i ne moze da se rezervise");
         }
@@ -196,8 +208,16 @@ public class RezervacijaService {
         return nadjena.get();
     }
 
-    private Vozilo nadjiVozilo(int id) {
-        Optional<Vozilo> nadjeno = voziloRepository.findById(id);
+    // ucitava vozilo sa izabranom zastitom, ili baca 404
+    private Vozilo nadjiVoziloZaRezervaciju(int id) {
+        Optional<Vozilo> nadjeno;
+        if (zastita.equals("PESIMISTICKA")) {
+            nadjeno = voziloRepository.findByIdPesimisticki(id);
+        } else if (zastita.equals("OPTIMISTICKA")) {
+            nadjeno = voziloRepository.findByIdOptimisticki(id);
+        } else {
+            throw new IllegalStateException("Nepoznata vrednost za rezervacija.zastita: " + zastita);
+        }
         if (nadjeno.isEmpty()) {
             throw new NotFoundException("Vozilo", id);
         }

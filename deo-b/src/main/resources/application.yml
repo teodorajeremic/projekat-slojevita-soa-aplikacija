@@ -25,6 +25,10 @@ spring:
     init:
       mode: never                 # Spring ne pokrece nikakve SQL skripte, semu pravimo rucno
 
+# zastita rezervacije od istovremenih zahteva: PESIMISTICKA ili OPTIMISTICKA
+rezervacija:
+  zastita: PESIMISTICKA
+
 logging:
   level:
     org.hibernate.SQL: debug      # ispis svakog SQL upita koji generise Hibernate
