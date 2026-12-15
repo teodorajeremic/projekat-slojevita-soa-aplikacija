@@ -1,6 +1,6 @@
 # Projekat 2 – Slojevita SOA aplikacija: Vozni park
 
-**Student:** Teodora · **Broj indeksa:** 309/2026 · **c = 9**
+**Student:** Teodora Jeremic · **Broj indeksa:** 309/2026 · **c = 9**
 
 Isti REST servis za vozni park (vozila, rezervacije, servisi, kilometraza) napravljen dva puta:
 
